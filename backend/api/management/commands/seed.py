@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from api.models import Category, Manufacturer, Product, Client, Order, OrderItem, Supplier, Supply
+from api.models import Category, Manufacturer, Product, Client, Order, OrderItem
 
 CATEGORY_COLORS = {
     'Бинты': ('#E3F2FD', '#1565C0'),
@@ -80,10 +80,8 @@ class Command(BaseCommand):
         self.stdout.write('Очистка базы данных...')
         OrderItem.objects.all().delete()
         Order.objects.all().delete()
-        Supply.objects.all().delete()
         Product.objects.all().delete()
         Client.objects.all().delete()
-        Supplier.objects.all().delete()
         Manufacturer.objects.all().delete()
         Category.objects.all().delete()
 
@@ -161,27 +159,6 @@ class Command(BaseCommand):
             )
             products.append(p)
 
-        self.stdout.write('Создание поставщиков...')
-        suppliers_data = [
-            ('МедОпт', '+7 (495) 111-22-33', 'Козлов Андрей Сергеевич'),
-            ('ФармаСнаб', '+7 (812) 444-55-66', 'Новикова Елена Павловна'),
-            ('МедТрейд', '+7 (343) 777-88-99', 'Сидоров Пётр Иванович'),
-        ]
-        suppliers = []
-        for company, phone, contact in suppliers_data:
-            s = Supplier.objects.create(company_name=company, phone=phone, contact_person=contact)
-            suppliers.append(s)
-
-        self.stdout.write('Создание поставок...')
-        for i, product in enumerate(products[:6]):
-            Supply.objects.create(
-                receipt_date=today - timedelta(days=30 + i * 5),
-                quantity=100 + i * 20,
-                purchase_price=float(product.price) * 0.6,
-                supplier=suppliers[i % len(suppliers)],
-                product=product,
-            )
-
         self.stdout.write('Создание клиентов...')
         clients_data = [
             ('Иванов Иван Иванович', '+7 (900) 123-45-67', 'ivanov@mail.ru', 'г. Москва, ул. Ленина, д. 10, кв. 5'),
@@ -222,6 +199,5 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(
             f'Готово! Создано: {Category.objects.count()} категорий, '
             f'{Product.objects.count()} товаров, {Client.objects.count()} клиентов, '
-            f'{Order.objects.count()} заказов, {Supplier.objects.count()} поставщиков, '
-            f'{Supply.objects.count()} поставок'
+            f'{Order.objects.count()} заказов'
         ))
